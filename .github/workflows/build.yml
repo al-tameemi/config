@@ -1,0 +1,51 @@
+name: build
+
+# Every host must build before a PR can merge. The "all-builds" job is the single
+# required status check in branch protection.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (${{ matrix.host }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [framework, minipc, nixos]
+    steps:
+      - uses: actions/checkout@v4
+
+      # The runner's ~14 GB of free disk is not enough for a desktop closure; drop unused toolchains.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nix-community.cachix.org
+            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+
+      - name: Build ${{ matrix.host }}
+        run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
+
+  all-builds:
+    name: all-builds
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every host to have built
+        run: |
+          if [ "${{ needs.build.result }}" != "success" ]; then
+            echo "A host failed to build: ${{ needs.build.result }}"
+            exit 1
+          fi
