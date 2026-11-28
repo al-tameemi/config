@@ -1,28 +1,33 @@
-# Base16 Default Dark (your existing theme, fixed to Alacritty's current format)
+# Aria Light (AAA contrast): near-black plum text on soft blush.
+# Normal colours are >= 7:1 against the background, bright ones >= 5.3:1 (body text 15.5:1).
 [colors.primary]
-background = '#181818'
-foreground = '#d8d8d8'
+background = '#f7edf0'
+foreground = '#1f1519'
 
 [colors.cursor]
-text = '#181818'
-cursor = '#d8d8d8'
+text = '#f7edf0'
+cursor = '#d6204a'
+
+[colors.selection]
+text = '#1f1519'
+background = '#ffc2d1'
 
 [colors.normal]
-black   = '#181818'
-red     = '#ab4642'
-green   = '#a1b56c'
-yellow  = '#f7ca88'
-blue    = '#7cafc2'
-magenta = '#ba8baf'
-cyan    = '#86c1b9'
-white   = '#d8d8d8'
+black   = '#1f1519'
+red     = '#9e0026'
+green   = '#14561f'
+yellow  = '#6b4300'
+blue    = '#083f7a'
+magenta = '#7a1f70'
+cyan    = '#005a59'
+white   = '#4a3b42'
 
 [colors.bright]
-black   = '#585858'
-red     = '#ab4642'
-green   = '#a1b56c'
-yellow  = '#f7ca88'
-blue    = '#7cafc2'
-magenta = '#ba8baf'
-cyan    = '#86c1b9'
-white   = '#f8f8f8'
+black   = '#4f3f47'
+red     = '#b3002d'
+green   = '#1d6a29'
+yellow  = '#7d4f00'
+blue    = '#0f56a0'
+magenta = '#922a86'
+cyan    = '#006e6d'
+white   = '#000000'
