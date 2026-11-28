@@ -34,6 +34,10 @@ jobs:
             extra-substituters = https://nix-community.cachix.org
             extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
 
+      # Shares built/downloaded store paths between the three hosts and between runs
+      # through GitHub's cache, so repeat builds mostly just fetch.
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
       - name: Build ${{ matrix.host }}
         run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
 
