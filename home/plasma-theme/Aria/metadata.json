@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Id": "Aria",
+        "Name": "Aria",
+        "Description": "Default Plasma theme with rounded task-button backgrounds",
+        "Version": "1.0",
+        "Authors": [{ "Name": "local" }]
+    }
+}

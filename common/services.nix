@@ -4,7 +4,6 @@
 
   config = lib.mkIf config.modules.services.enable {
     services = {
-      automatic-timezoned.enable = true;
       openssh.enable = true;
     };
   };

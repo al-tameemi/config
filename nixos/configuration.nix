@@ -59,8 +59,20 @@
 	users.users.mohammed.extraGroups = [ "video" "render" ];
   
 	services = {
+		# Broadcast nixos.local on the LAN (mDNS).
+		avahi.settings.publish = {
+			"disable-publishing" = false;
+			"publish-addresses" = true;
+		};
+
 		udev.extraRules = ''
 			ACTION=="add", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c547", ATTR{power/wakeup}="disabled"
+
+			# Remove the Ryzen iGPU (unused; both monitors are on the RX 9070 XT).
+			# With two amdgpu devices cosmic-comp's multi-GPU path fails to
+			# import client textures ("import for wrong devices") and falls
+			# back to a slow path, making COSMIC apps/popups lag.
+			ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x1002", ATTR{device}=="0x164e", ATTR{remove}="1"
 		'';
 		scx = {
 			enable = true;

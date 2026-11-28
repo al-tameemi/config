@@ -7,6 +7,9 @@
   modules.desktop.dev.enable = true;
   modules.services.desktop.enable = true;
   modules.virt.gui.enable = true;
+
+  # Laptop: follow location for the timezone.
+  services.automatic-timezoned.enable = true;
   boot.loader.systemd-boot.enable = true;
 	networking.hostName = "framework";
 	system.stateVersion = "24.11";
