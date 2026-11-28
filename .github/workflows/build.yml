@@ -28,17 +28,11 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
           df -h /
 
-      # magic-nix-cache needs the daemon to pick up its post-build hook, which the Determinate
-      # installer sets up (the cachix installer starts the daemon before the hook is patched in).
       - uses: DeterminateSystems/nix-installer-action@main
         with:
           extra-conf: |
             extra-substituters = https://nix-community.cachix.org
             extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
-
-      # Shares built/downloaded store paths between the three hosts and between runs
-      # through GitHub's cache, so repeat builds mostly just fetch.
-      - uses: DeterminateSystems/magic-nix-cache-action@main
 
       - name: Build ${{ matrix.host }}
         run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
