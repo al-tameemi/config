@@ -1,6 +1,6 @@
 /* Aria Dark: Firefox UI + new tab, same palette as the Plasma "Aria Dark" scheme. */
 :root {
-  --aria-frame:  #0e0a0c;
+  --aria-frame:  #141012;
   --aria-bar:    #141012;
   --aria-field:  #221b20;
   --aria-fieldf: #2c2429;
@@ -12,7 +12,7 @@
 
   --lwt-accent-color: var(--aria-frame) !important;
   --lwt-text-color: var(--aria-text) !important;
-  --toolbar-bgcolor: var(--aria-bar) !important;
+  --toolbar-bgcolor: var(--aria-frame) !important;
   --toolbar-color: var(--aria-text) !important;
   --toolbarbutton-icon-fill: var(--aria-text) !important;
   --toolbar-field-background-color: var(--aria-field) !important;
@@ -38,4 +38,56 @@
 /* Accent underline on the selected tab */
 .tab-background[selected] {
   box-shadow: inset 0 -2px 0 var(--aria-accent) !important;
+}
+
+/* Titlebar / tab strip: set the colours directly, since the variables above
+   don't reach these on every Firefox version. */
+#navigator-toolbox,
+#titlebar,
+#TabsToolbar,
+#TabsToolbar-customization-target,
+.titlebar-buttonbox-container,
+#tabbrowser-tabs {
+  background-color: var(--aria-frame) !important;
+  background-image: none !important;
+  color: var(--aria-text) !important;
+}
+#nav-bar,
+#PersonalToolbar {
+  background-color: var(--aria-frame) !important;
+  background-image: none !important;
+  color: var(--aria-text) !important;
+}
+.titlebar-button {
+  color: var(--aria-text) !important;
+  fill: var(--aria-text) !important;
+}
+
+/* Sidebar (old sidebar box and the newer sidebar-main launcher) */
+#sidebar-box,
+#sidebar-header,
+#sidebar-main,
+sidebar-main,
+#sidebar-splitter {
+  background-color: var(--aria-frame) !important;
+  color: var(--aria-text) !important;
+  --sidebar-background-color: var(--aria-frame) !important;
+  --sidebar-text-color: var(--aria-text) !important;
+  --sidebar-border-color: var(--aria-border) !important;
+}
+
+/* The rounded page corner shows whatever is behind the content area; paint
+   those layers the frame colour so it blends into the sidebar and toolbars. */
+:root {
+  --tabpanel-background-color: var(--aria-frame) !important;
+  --toolbox-non-lwt-bgcolor: var(--aria-frame) !important;
+  --toolbox-non-lwt-textcolor: var(--aria-text) !important;
+}
+#browser,
+#appcontent,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserSidebarContainer,
+.browserContainer {
+  background-color: var(--aria-frame) !important;
 }

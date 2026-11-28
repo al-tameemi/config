@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pre-render the blurred lockscreen background (so swaylock doesn't blur at lock time).
 # Usage: make-bg.sh [source-image]   (defaults to the current wallpaper)
-src=${1:-$HOME/Pictures/wallpapers/wallhaven-rqjgym.png}
+src=${1:-$HOME/Pictures/wallpapers/wallpaper-light.png}
 out=$HOME/.cache/swaylock-bg.jpg
 mkdir -p "$(dirname "$out")"
 ffmpeg -y -loglevel error -i "$src" \
