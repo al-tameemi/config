@@ -73,6 +73,7 @@ for (var s = 0; s < screenCount; s++) {
 
   // Power menu, far right after the tray: one button that opens Log out / Restart / Shut down.
   // Custom widget from home/plasma-widgets (installed by plasma-apply.nu).
+  top.addWidget("org.local.aria.themetoggle");
   top.addWidget("org.local.aria.powermenu");
 
   // ---- Bottom dock (macOS style) ----
@@ -89,12 +90,12 @@ for (var s = 0; s < screenCount; s++) {
 
   var launcher = dock.addWidget("org.kde.plasma.kickoff"); // application launcher, far left
   launcher.currentConfigGroup = ["General"];
-  launcher.writeConfig("icon", "view-app-grid-symbolic"); // 3x3 dot grid
+  launcher.writeConfig("icon", "view-app-grid"); // 3x3 dot grid
 
   var apps = dock.addWidget("org.kde.plasma.icontasks");
   apps.currentConfigGroup = ["General"];
-  // Keep the pins this screen's dock already had; the list below is only the first-run default.
-  apps.writeConfig("launchers", savedLaunchers[s] || anySavedLaunchers || [
+  // Every screen gets the primary screen's pins so the docks match; the list below is only the first-run default.
+  apps.writeConfig("launchers", savedLaunchers[0] || anySavedLaunchers || [
     "applications:org.kde.dolphin.desktop",
     "applications:firefox.desktop",
     "applications:Alacritty.desktop",

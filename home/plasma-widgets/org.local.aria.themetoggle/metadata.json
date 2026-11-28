@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.local.aria.themetoggle",
+        "Name": "Theme Toggle",
+        "Description": "One button that switches between the Aria light and dark themes",
+        "Icon": "contrast",
+        "Category": "System Information",
+        "Version": "1.0",
+        "Authors": [{ "Name": "local" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

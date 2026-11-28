@@ -95,7 +95,7 @@ environment {
 spawn-at-startup "mako"
 spawn-at-startup "awww-daemon"
 // Wallpaper: wait for the daemon to be ready, then set the image
-spawn-at-startup "sh" "-c" "until awww query >/dev/null 2>&1; do sleep 0.2; done; awww img $HOME/Pictures/wallpapers/wallhaven-rqjgym.png --transition-type grow --transition-duration 1.5"
+spawn-at-startup "sh" "-c" "until awww query >/dev/null 2>&1; do sleep 0.2; done; awww img $HOME/Pictures/wallpapers/wallpaper-light.png --transition-type grow --transition-duration 1.5"
 spawn-at-startup "xwayland-satellite"
 // Named workspaces start first; push "games" toward the end so Mod+1..9 stay on normal workspaces
 spawn-at-startup "sh" "-c" "sleep 2; niri msg action move-workspace-to-index --reference games 99"
