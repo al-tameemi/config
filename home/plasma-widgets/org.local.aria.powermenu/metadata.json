@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.local.aria.powermenu",
+        "Name": "Power Menu",
+        "Description": "One button that opens a menu with Sleep, Log out, Restart and Shut down",
+        "Icon": "system-shutdown",
+        "Category": "System Information",
+        "Version": "1.0",
+        "Authors": [{ "Name": "local" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

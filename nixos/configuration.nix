@@ -12,6 +12,7 @@
   modules.virt.gui.enable = true;
 	system.stateVersion = "24.11";
 
+	time.timeZone = "America/Denver";
 	services.displayManager.gdm.autoSuspend = false;
 
 	modules.niri.enable = true;
@@ -63,8 +64,20 @@
 	users.users.mohammed.extraGroups = [ "video" "render" ];
   
 	services = {
+		# Broadcast nixos.local on the LAN (mDNS).
+		avahi.settings.publish = {
+			"disable-publishing" = false;
+			"publish-addresses" = true;
+		};
+
 		udev.extraRules = ''
 			ACTION=="add", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c547", ATTR{power/wakeup}="disabled"
+
+			# Remove the Ryzen iGPU (unused; both monitors are on the RX 9070 XT).
+			# With two amdgpu devices cosmic-comp's multi-GPU path fails to
+			# import client textures ("import for wrong devices") and falls
+			# back to a slow path, making COSMIC apps/popups lag.
+			ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x1002", ATTR{device}=="0x164e", ATTR{remove}="1"
 		'';
 		scx-loader = {
 			enable = true;
@@ -73,32 +86,6 @@
 				default_mode = "Gaming";
 				scheds.scx_lavd.gaming_mode = [ "--performance" ];
 			};
-		};
-		comfy-portal = {
-			enable = true;
-			port = 9090;
-			comfyDir = "/drives/NVME2/ComfyUI";
-			launchCmd = [
-				"/drives/NVME2/ComfyUI/.venv/bin/python" "main.py"
-				"--use-pytorch-cross-attention" "--enable-manager" "--listen"
-				"--reserve-vram" "2.0"
-				"--disable-pinned-memory"
-			];
-			openFirewall = true;
-
-			soundsDir = "/drives/NVME2/sounds";
-			
-			extraPackages = [ pkgs.git pkgs.gcc ];
-
-			extraEnvironment = {
-				CC = "${pkgs.gcc}/bin/gcc";
-				MIOPEN_FIND_MODE = "FAST";
-				SSL_CERT_FILE = "/etc/ssl/certs/ca-bundle.crt";
-				REQUESTS_CA_BUNDLE = "/etc/ssl/certs/ca-bundle.crt";
-			};
-
-			user = "mohammed";
-			group = "users";
 		};
 	};
 

@@ -16,7 +16,6 @@
       url = "github:wamserma/flake-programs-sqlite";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    comfy-portal.url = "git+ssh://git@github.com/al-tameemi/comfy-portal.git";
   };
 
   outputs = { self, nixpkgs, nixos-hardware, lanzaboote, ... }@inputs:
@@ -38,7 +37,6 @@
         ./nixos/configuration.nix
         ./configuration.nix
         lanzaboote.nixosModules.lanzaboote
-        inputs.comfy-portal.nixosModules.default
 
         ({pkgs, lib, ...}: {
           boot.lanzaboote = {

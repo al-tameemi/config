@@ -1,0 +1,16 @@
+/* Aria Dark: in-content pages (new tab, settings). */
+@-moz-document url-prefix("about:") {
+  :root {
+    --in-content-page-background: #0e0a0c !important;
+    --in-content-page-color: #fff4f7 !important;
+    --in-content-box-background: #141012 !important;
+    --in-content-primary-button-background: #ff7a8f !important;
+    --in-content-primary-button-background-hover: #ff7a8f !important;
+    --in-content-accent-color: #ff7a8f !important;
+    --in-content-border-color: #3a2f35 !important;
+    --newtab-background-color: #0e0a0c !important;
+    --newtab-background-color-secondary: #141012 !important;
+    --newtab-text-primary-color: #fff4f7 !important;
+    --newtab-primary-action-background: #ff7a8f !important;
+  }
+}
