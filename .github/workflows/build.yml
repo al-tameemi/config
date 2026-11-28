@@ -22,12 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The runner's ~14 GB of free disk is not enough for a desktop closure; drop unused toolchains.
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
-          df -h /
-
       - uses: DeterminateSystems/nix-installer-action@main
         with:
           extra-conf: |

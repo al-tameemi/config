@@ -9,8 +9,10 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
-      # Optional but recommended to limit the size of your system closure.
-      inputs.nixpkgs.follows = "nixpkgs";
+      # Deliberately not following our nixpkgs: this is the revision in lanzaboote v1.2.0's own
+      # flake.lock, so its stub and tool match the builds in the nix-community cache instead of
+      # being compiled from source. Bump it together with the lanzaboote tag above.
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/20b1ddd1aa5ace70c9468305030aa4f9ef79671b";
     };
     flake-programs-sqlite = {
       url = "github:wamserma/flake-programs-sqlite";
