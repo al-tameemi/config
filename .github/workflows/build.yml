@@ -42,15 +42,6 @@ jobs:
       - name: Build ${{ matrix.host }}
         run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
 
-      # Keep the two newest builds of each host safe from the cache's garbage collection.
-      - name: Pin ${{ matrix.host }}
-        if: github.event_name == 'push'
-        env:
-          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        run: |
-          top=$(nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-out-paths)
-          cachix pin al-tameemi "${{ matrix.host }}" "$top" --keep-revisions 2
-
   all-builds:
     name: all-builds
     if: always()
@@ -63,3 +54,30 @@ jobs:
             echo "A host failed to build: ${{ needs.build.result }}"
             exit 1
           fi
+
+  # Runs after the build jobs finish, because the cachix daemon only completes its uploads in
+  # the build job's post step; pinning inside the build job failed with "pin root is not in this
+  # cache". Keeps the two newest builds of each host safe from the cache's garbage collection.
+  pin:
+    name: pin (${{ matrix.host }})
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [framework, minipc, nixos]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: cachix/cachix-action@v17
+        with:
+          name: al-tameemi
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+      - name: Pin ${{ matrix.host }}
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          top=$(nix eval --raw ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.outPath")
+          cachix pin al-tameemi "${{ matrix.host }}" "$top" --keep-revisions 2
