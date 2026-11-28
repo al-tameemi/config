@@ -9,7 +9,8 @@ on:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # Let runs on main finish so their results get pushed to the cache.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -28,8 +29,24 @@ jobs:
             extra-substituters = https://nix-community.cachix.org
             extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
 
+      # PR builds only pull from the cache; pushes to main also push what they build.
+      - uses: cachix/cachix-action@v17
+        with:
+          name: al-tameemi
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: ${{ github.event_name != 'push' }}
+
       - name: Build ${{ matrix.host }}
         run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
+
+      # Keep the two newest builds of each host safe from the cache's garbage collection.
+      - name: Pin ${{ matrix.host }}
+        if: github.event_name == 'push'
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          top=$(nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-out-paths)
+          cachix pin al-tameemi "${{ matrix.host }}" "$top" --keep-revisions 2
 
   all-builds:
     name: all-builds
