@@ -16,7 +16,7 @@ in
     };
     extraComponents = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "default_config" "met" "esphome" "mqtt" "cast" "homekit" "isal" "radio_browser" ];
+      default = [ "default_config" "met" "esphome" "mqtt" "cast" "homekit" "isal" "radio_browser" "schlage" "lyric" ];
       description = "Integrations built into the package (nixpkgs home-assistant component names).";
     };
   };
