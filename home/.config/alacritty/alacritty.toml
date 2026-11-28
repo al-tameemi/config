@@ -1,5 +1,5 @@
 [general]
-import = ["/home/mohammed/.config/alacritty/base16_default_dark.yaml"]
+import = ["/home/mohammed/.config/alacritty/theme.toml"]
 
 [cursor]
 blink_interval = 750
@@ -42,6 +42,7 @@ program = "nu"
 
 [window]
 opacity = 1.0
+# blur = true  # no effect on KWin 6.8: Alacritty 0.17 lacks ext-background-effect support
 
 [window.padding]
 x = 5

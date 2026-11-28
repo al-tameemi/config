@@ -1,0 +1,16 @@
+/* Aria Light: in-content pages (new tab, settings). */
+@-moz-document url-prefix("about:") {
+  :root {
+    --in-content-page-background: #dcc3cd !important;
+    --in-content-page-color: #1f1519 !important;
+    --in-content-box-background: #f9f0f3 !important;
+    --in-content-primary-button-background: #e85076 !important;
+    --in-content-primary-button-background-hover: #e85076 !important;
+    --in-content-accent-color: #e85076 !important;
+    --in-content-border-color: #8f6b7a !important;
+    --newtab-background-color: #dcc3cd !important;
+    --newtab-background-color-secondary: #f9f0f3 !important;
+    --newtab-text-primary-color: #1f1519 !important;
+    --newtab-primary-action-background: #e85076 !important;
+  }
+}

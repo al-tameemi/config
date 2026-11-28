@@ -1,0 +1,41 @@
+/* Aria Dark: Firefox UI + new tab, same palette as the Plasma "Aria Dark" scheme. */
+:root {
+  --aria-frame:  #0e0a0c;
+  --aria-bar:    #141012;
+  --aria-field:  #221b20;
+  --aria-fieldf: #2c2429;
+  --aria-tab:    #1c1619;
+  --aria-text:   #fff4f7;
+  --aria-dim:    #c9b3bb;
+  --aria-accent: #ff7a8f;
+  --aria-border: #3a2f35;
+
+  --lwt-accent-color: var(--aria-frame) !important;
+  --lwt-text-color: var(--aria-text) !important;
+  --toolbar-bgcolor: var(--aria-bar) !important;
+  --toolbar-color: var(--aria-text) !important;
+  --toolbarbutton-icon-fill: var(--aria-text) !important;
+  --toolbar-field-background-color: var(--aria-field) !important;
+  --toolbar-field-color: var(--aria-text) !important;
+  --toolbar-field-focus-background-color: var(--aria-fieldf) !important;
+  --toolbar-field-focus-color: var(--aria-text) !important;
+  --toolbar-field-border-color: var(--aria-border) !important;
+  --urlbar-box-bgcolor: var(--aria-field) !important;
+  --urlbar-box-text-color: var(--aria-text) !important;
+  --tab-selected-bgcolor: var(--aria-tab) !important;
+  --tab-selected-textcolor: var(--aria-text) !important;
+  --lwt-tab-text: var(--aria-dim) !important;
+  --arrowpanel-background: var(--aria-bar) !important;
+  --arrowpanel-color: var(--aria-text) !important;
+  --arrowpanel-border-color: var(--aria-border) !important;
+  --sidebar-background-color: var(--aria-frame) !important;
+  --sidebar-text-color: var(--aria-text) !important;
+  --focus-outline-color: var(--aria-accent) !important;
+  --toolbarbutton-hover-background: color-mix(in srgb, var(--aria-accent) 18%, transparent) !important;
+  --toolbarbutton-active-background: color-mix(in srgb, var(--aria-accent) 30%, transparent) !important;
+}
+
+/* Accent underline on the selected tab */
+.tab-background[selected] {
+  box-shadow: inset 0 -2px 0 var(--aria-accent) !important;
+}

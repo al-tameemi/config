@@ -5,7 +5,6 @@
   config = lib.mkIf config.modules.fonts.enable {
     users.users.${config.modules.username}.packages = with pkgs; [
       jetbrains-mono
-      papirus-icon-theme
       font-awesome
       source-han-sans
       source-han-serif
@@ -24,7 +23,6 @@
       dina-font
       proggyfonts
       jetbrains-mono
-      papirus-icon-theme
       font-awesome
       source-han-sans
       source-han-serif

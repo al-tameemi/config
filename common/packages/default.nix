@@ -16,6 +16,7 @@
     # System
     ./system/fonts.nix
     ./system/hardware.nix
+    ./system/plasma-theme.nix
     ./system/system.nix
 
     # CLI

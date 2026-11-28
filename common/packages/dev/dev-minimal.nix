@@ -6,6 +6,7 @@
     users.users.${config.modules.username}.packages = with pkgs; [
       helix
       git
+      gh
       jujutsu
     ];
   };
