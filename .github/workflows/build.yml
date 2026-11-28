@@ -33,6 +33,9 @@ jobs:
       - uses: cachix/cachix-action@v17
         with:
           name: al-tameemi
+          # `cachix use` rewrites the substituter list, which dropped the nix-community cache the
+          # installer step added (lanzaboote's stub then compiled from source), so pull it here too.
+          extraPullNames: nix-community
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           skipPush: ${{ github.event_name != 'push' }}
 
