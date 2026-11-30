@@ -11,9 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      changed: ${{ steps.check.outputs.changed }}
-      branch: ${{ steps.push.outputs.branch }}
     steps:
       - uses: actions/checkout@v4
 
@@ -22,19 +19,15 @@ jobs:
       - name: Update flake inputs
         run: nix flake update
 
-      - name: Check for changes
-        id: check
+      - name: Open PR with auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.FLAKE_UPDATE_PAT }}
         run: |
           if git diff --quiet flake.lock; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "flake.lock unchanged — nothing to do."
+            exit 0
           fi
 
-      - name: Push update branch
-        id: push
-        if: steps.check.outputs.changed == 'true'
-        run: |
           branch="automated/flake-update-$(date -u +%Y%m%d)"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -42,58 +35,14 @@ jobs:
           git add flake.lock
           git commit -m "flake: update inputs $(date -u +%Y-%m-%d)"
           git push --force origin "$branch"
-          echo "branch=$branch" >> $GITHUB_OUTPUT
 
-  build:
-    name: build (${{ matrix.host }})
-    needs: update
-    if: needs.update.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        host: [framework, minipc, nixos]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.update.outputs.branch }}
+          # Create PR if one doesn't already exist for this branch
+          if ! gh pr view "$branch" --json number -q .number 2>/dev/null; then
+            gh pr create \
+              --title "flake: update inputs $(date -u +%Y-%m-%d)" \
+              --body "Automated weekly flake input update." \
+              --base main \
+              --head "$branch"
+          fi
 
-      - uses: DeterminateSystems/nix-installer-action@main
-        with:
-          extra-conf: |
-            extra-substituters = https://nix-community.cachix.org
-            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
-
-      - uses: cachix/cachix-action@v17
-        with:
-          name: al-tameemi
-          extraPullNames: nix-community
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          skipPush: true
-
-      - name: Build ${{ matrix.host }}
-        run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
-
-  merge:
-    name: Merge to main
-    needs: [update, build]
-    if: needs.update.outputs.changed == 'true' && needs.build.result == 'success'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - name: Fast-forward main to update branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin "${{ needs.update.outputs.branch }}"
-          git merge --ff-only "origin/${{ needs.update.outputs.branch }}"
-          git push origin main
-
-      - name: Delete update branch
-        run: git push origin --delete "${{ needs.update.outputs.branch }}"
+          gh pr merge "$branch" --auto --squash
