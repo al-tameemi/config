@@ -1,6 +1,7 @@
 
 { config, pkgs, ... }:
 {
+  imports = [ ./wireguard.nix ];
   modules.username = "mohammed";
   modules.boot.silent = true;
   modules.desktop.enable = true;

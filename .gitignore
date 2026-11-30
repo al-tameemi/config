@@ -1,4 +1,5 @@
 **/result
+**/.env
 .claude/
 home/.config/*
 !home/.config/alacritty
