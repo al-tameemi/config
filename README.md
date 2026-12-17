@@ -22,15 +22,17 @@ nixos-rebuild switch --flake .#minipc --target-host mohammed@minipc.local --sudo
 
 ## macOS
 
-The repo must be checked out at `~/config`. First switch (before `darwin-rebuild` is installed):
+The repo must be checked out at `~/config`. First switch (before `darwin-rebuild` is installed), using the nix-darwin revision pinned in `flake.lock`:
 
 ```sh
-sudo nix --extra-experimental-features "nix-command flakes" run nix-darwin/master#darwin-rebuild -- switch --flake ~/config#macbook
+cd ~/config
+nix --extra-experimental-features "nix-command flakes" build .#darwinConfigurations.macbook.system
+sudo ./result/sw/bin/darwin-rebuild switch --flake .#macbook
 ```
 
 After that: `sudo darwin-rebuild switch --flake ~/config#macbook`, or `macos-rebuild` in nushell.
 
-`common/darwin/dotfiles.nix` symlinks the apps in `modules.dotfiles.apps` (alacritty, helix, nushell) from `home/.config/` into `~/.config`, so the same files are used on every host. An existing real directory is left alone with a warning. The switch also makes nushell the login shell; `home/.config/nushell/env.nu` adds the nix paths to `PATH` on macOS. To go back: `chsh -s /bin/zsh`. CI builds it on a macOS runner (`build (macbook)`), which must pass for `all-builds` and for the weekly flake update to merge.
+`common/darwin/dotfiles.nix` symlinks the apps in `modules.dotfiles.apps` (alacritty, helix, nushell) from `home/.config/` into `~/.config`, so the same files are used on every host. An existing real directory is left alone with a warning. The switch also makes nushell the login shell; `home/.config/nushell/env.nu` adds the nix paths to `PATH` on macOS. The login shell is `/usr/local/bin/nu-login`, a wrapper on the root volume that starts nushell and falls back to zsh if `/nix` is not mounted or the system is not activated. To go back to plain zsh: `chsh -s /bin/zsh`. CI builds it on a macOS runner (`build (macbook)`), which must pass for `all-builds` and for the weekly flake update to merge.
 
 ## Layout
 

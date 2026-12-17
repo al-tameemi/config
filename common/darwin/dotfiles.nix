@@ -31,6 +31,7 @@ in
           echo "dotfiles: $2 already exists and is not a symlink, leaving it alone" >&2
           return 0
         fi
+        [ -e "$1" ] || echo "dotfiles: $1 does not exist, so $2 will dangle (is the repo at ${cfg.dir}?)" >&2
         sudo -u ${lib.escapeShellArg user} mkdir -p "$(dirname "$2")"
         sudo -u ${lib.escapeShellArg user} ln -sfn "$1" "$2"
       }

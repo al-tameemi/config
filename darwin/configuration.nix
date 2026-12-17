@@ -33,14 +33,25 @@ in
 
   modules.dotfiles.apps = [ "alacritty" "helix" "nushell" ];
 
-  # Login shell. Set with dscl because users.users.<name>.shell only applies to users that
-  # nix-darwin creates and owns (users.knownUsers), which should not include the primary account.
+  # Login shell: a small wrapper on the root volume that starts nushell, or zsh if /nix isn't
+  # mounted or the system isn't activated yet, so a missing store path can't lock you out.
+  # Set with dscl because users.users.<name>.shell only applies to users that nix-darwin creates
+  # and owns (users.knownUsers), which should not include the primary account.
   system.activationScripts.postActivation.text = ''
-    dscl . -create /Users/${user} UserShell /run/current-system/sw/bin/nu
+    mkdir -p /usr/local/bin
+    cat > /usr/local/bin/nu-login <<'EOF'
+    #!/bin/bash
+    if [ -x /run/current-system/sw/bin/nu ]; then
+      exec -a -nu /run/current-system/sw/bin/nu "$@"
+    fi
+    exec -a -zsh /bin/zsh "$@"
+    EOF
+    chmod 755 /usr/local/bin/nu-login
+    dscl . -create /Users/${user} UserShell /usr/local/bin/nu-login
   '';
   # Still wanted: /etc/zshrc and /etc/zshenv set up nix for anything that runs zsh.
   programs.zsh.enable = true;
-  environment.shells = [ pkgs.nushell ];
+  environment.shells = [ pkgs.nushell "/usr/local/bin/nu-login" ];
   # nix-darwin only links systemPackages into /Applications/Nix Apps, so pass it everything the
   # shared modules give the user. Otherwise their GUI apps never show up as apps.
   environment.systemPackages = [
@@ -48,7 +59,6 @@ in
     # nix-locate with a prebuilt database; nushell's command_not_found hook uses it (config.nu).
     inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-db
   ] ++ config.users.users.${user}.packages;
-  environment.variables.EDITOR = "hx";
 
   fonts.packages = [ pkgs.jetbrains-mono pkgs.font-awesome ];
 

@@ -50,7 +50,13 @@ $env.config.hooks.env_change.PWD = $env.config.hooks.env_change.PWD? | default [
 # change. Autoload runs after this file, so a brand-new setup gets the hook from the second shell on.
 let autoload = $nu.user-autoload-dirs | first
 mkdir $autoload
-devenv hook nu | save --force ($autoload | path join devenv-hook.nu)
+let devenv_hook = $autoload | path join devenv-hook.nu
+if (which devenv | is-not-empty) {
+  devenv hook nu | save --force $devenv_hook
+} else {
+  # Don't keep loading a hook for a devenv that is no longer installed.
+  rm --force $devenv_hook
+}
 
 # $env.config.hooks.env_change.PWD ++= [{||
 #   if (which direnv | is-empty) {
