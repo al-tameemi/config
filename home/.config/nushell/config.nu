@@ -72,6 +72,7 @@ if (which devenv | is-not-empty) {
 alias watts = print $"((cat /sys/class/power_supply/BAT1/current_now | into int ) * (cat /sys/class/power_supply/BAT1/voltage_now | into int) / 1e12 | into string --decimals 2)W";
 
 # Rebuild and activate the nix-darwin config. Extra flags are passed on, e.g. --show-trace.
+# Assumes the repo is checked out at ~/config, the default of modules.dotfiles.dir.
 def --wrapped macos-rebuild [...args] {
   if $nu.os-info.name != "macos" {
     print -e $"macos-rebuild only works on macOS; this is ($nu.os-info.name). On NixOS use: sudo nixos-rebuild switch --flake /config#<host>"

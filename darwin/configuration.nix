@@ -39,14 +39,18 @@ in
   # and owns (users.knownUsers), which should not include the primary account.
   system.activationScripts.postActivation.text = ''
     mkdir -p /usr/local/bin
-    cat > /usr/local/bin/nu-login <<'EOF'
+    cat > /usr/local/bin/.nu-login.tmp <<'EOF'
     #!/bin/bash
+    # `-c` runs (ssh commands, tools running $SHELL -c) are POSIX command lines: leave them to zsh.
+    case "$1" in -c) exec -a zsh /bin/zsh "$@" ;; esac
     if [ -x /run/current-system/sw/bin/nu ]; then
       exec -a -nu /run/current-system/sw/bin/nu "$@"
     fi
     exec -a -zsh /bin/zsh "$@"
     EOF
-    chmod 755 /usr/local/bin/nu-login
+    chmod 755 /usr/local/bin/.nu-login.tmp
+    # mv replaces it atomically; a login never sees a half-written script.
+    mv -f /usr/local/bin/.nu-login.tmp /usr/local/bin/nu-login
     dscl . -create /Users/${user} UserShell /usr/local/bin/nu-login
   '';
   # Still wanted: /etc/zshrc and /etc/zshenv set up nix for anything that runs zsh.
