@@ -1,6 +1,6 @@
 # MacBook Air (Apple Silicon), managed with nix-darwin. Reuses the shared modules that only
 # install packages or configure nix; the rest of common/ is NixOS-specific.
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 let
   user = config.modules.username;
 in
@@ -43,7 +43,11 @@ in
   environment.shells = [ pkgs.nushell ];
   # nix-darwin only links systemPackages into /Applications/Nix Apps, so pass it everything the
   # shared modules give the user. Otherwise their GUI apps never show up as apps.
-  environment.systemPackages = [ pkgs.nushell ] ++ config.users.users.${user}.packages;
+  environment.systemPackages = [
+    pkgs.nushell
+    # nix-locate with a prebuilt database; nushell's command_not_found hook uses it (config.nu).
+    inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-db
+  ] ++ config.users.users.${user}.packages;
   environment.variables.EDITOR = "hx";
 
   fonts.packages = [ pkgs.jetbrains-mono pkgs.font-awesome ];

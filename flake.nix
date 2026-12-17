@@ -18,6 +18,11 @@
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Prebuilt nix-index database, used for command-not-found suggestions on macOS.
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     flake-programs-sqlite = {
       url = "github:wamserma/flake-programs-sqlite";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,6 +72,7 @@
     nixosConfigurations.minipc = mkServer "minipc" [ ];
 
     darwinConfigurations.macbook = nix-darwin.lib.darwinSystem {
+      specialArgs = { inherit inputs; };
       modules = [ ./darwin/configuration.nix ];
     };
   };

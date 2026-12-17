@@ -18,11 +18,26 @@
 # them for future reference.
 use std/config *
 
-# command-not-found only exists on NixOS.
+# NixOS ships a command-not-found program. Elsewhere (macOS) fall back to nix-locate, if installed.
 if (which command-not-found | is-not-empty) {
   $env.config.hooks.command_not_found = {
     |command_name|
     print (command-not-found $command_name | str trim)
+  }
+} else if (which nix-locate | is-not-empty) {
+  $env.config.hooks.command_not_found = {
+    |command_name|
+    let hits = (
+      ^nix-locate --minimal --at-root --whole-name $"/bin/($command_name)"
+      | lines
+      | each { str replace --regex '\.out$' '' }
+      | uniq
+      | first 5
+    )
+    if ($hits | is-not-empty) {
+      print $"($command_name) is not installed. Try one of:"
+      for pkg in $hits { print $"  nix shell nixpkgs#($pkg)" }
+    }
   }
 }
 
