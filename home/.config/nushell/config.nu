@@ -18,9 +18,27 @@
 # them for future reference.
 use std/config *
 
-$env.config.hooks.command_not_found = {
-  |command_name|
-  print (command-not-found $command_name | str trim)
+# NixOS ships a command-not-found program. Elsewhere (macOS) fall back to nix-locate, if installed.
+if (which command-not-found | is-not-empty) {
+  $env.config.hooks.command_not_found = {
+    |command_name|
+    print (command-not-found $command_name | str trim)
+  }
+} else if (which nix-locate | is-not-empty) {
+  $env.config.hooks.command_not_found = {
+    |command_name|
+    let hits = (
+      ^nix-locate --minimal --at-root --whole-name $"/bin/($command_name)"
+      | lines
+      | each { str replace --regex '\.out$' '' }
+      | uniq
+      | first 5
+    )
+    if ($hits | is-not-empty) {
+      print $"($command_name) is not installed. Try one of:"
+      for pkg in $hits { print $"  nix shell nixpkgs#($pkg)" }
+    }
+  }
 }
 
 $env.config.buffer_editor = "hx"
@@ -28,8 +46,17 @@ $env.config.buffer_editor = "hx"
 # Initialize the PWD hook as an empty list if it doesn't exist
 $env.config.hooks.env_change.PWD = $env.config.hooks.env_change.PWD? | default []
 
-devenv hook nu | save --force ~/.config/nushell/devenv_hook.nu
-source ~/.config/nushell/devenv_hook.nu
+# Generated per machine into nushell's autoload dir (git-ignored), so it never shows up as a
+# change. Autoload runs after this file, so a brand-new setup gets the hook from the second shell on.
+let autoload = $nu.user-autoload-dirs | first
+mkdir $autoload
+let devenv_hook = $autoload | path join devenv-hook.nu
+if (which devenv | is-not-empty) {
+  devenv hook nu | save --force $devenv_hook
+} else {
+  # Don't keep loading a hook for a devenv that is no longer installed.
+  rm --force $devenv_hook
+}
 
 # $env.config.hooks.env_change.PWD ++= [{||
 #   if (which direnv | is-empty) {
@@ -44,8 +71,20 @@ source ~/.config/nushell/devenv_hook.nu
 
 alias watts = print $"((cat /sys/class/power_supply/BAT1/current_now | into int ) * (cat /sys/class/power_supply/BAT1/voltage_now | into int) / 1e12 | into string --decimals 2)W";
 
+# Rebuild and activate the nix-darwin config. Extra flags are passed on, e.g. --show-trace.
+# Assumes the repo is checked out at ~/config, the default of modules.dotfiles.dir.
+def --wrapped macos-rebuild [...args] {
+  if $nu.os-info.name != "macos" {
+    print -e $"macos-rebuild only works on macOS; this is ($nu.os-info.name). On NixOS use: sudo nixos-rebuild switch --flake /config#<host>"
+    return
+  }
+  sudo darwin-rebuild switch --flake $"($env.HOME)/config#macbook" ...$args
+}
+
 def sconf [pattern: string] {
-  rg $pattern /config/*/*.nix
+  # /config on NixOS, ~/config on macOS
+  let dir = if ("/config" | path exists) { "/config" } else { $env.HOME | path join config }
+  rg $pattern $dir --glob "*.nix"
 }
 
 def watch-cmd [cmd: closure, --interval (-n): duration] {

@@ -55,15 +55,34 @@ jobs:
           cachix push al-tameemi "$top"
           cachix pin al-tameemi "${{ matrix.host }}" "$top" --keep-revisions 2
 
+  build-darwin:
+    name: build (macbook)
+    runs-on: macos-15  # Apple Silicon, matching the host's aarch64-darwin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      # Like the NixOS jobs: PRs only pull; pushes to main also push what they build, so later
+      # runs don't recompile anything that cache.nixos.org lacks for aarch64-darwin.
+      - uses: cachix/cachix-action@v17
+        with:
+          name: al-tameemi
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: ${{ github.event_name != 'push' }}
+
+      - name: Build macbook
+        run: nix build ".#darwinConfigurations.macbook.system" --no-link --print-build-logs
+
   all-builds:
     name: all-builds
     if: always()
-    needs: build
+    needs: [build, build-darwin]
     runs-on: ubuntu-latest
     steps:
       - name: Require every host to have built
         run: |
-          if [ "${{ needs.build.result }}" != "success" ]; then
-            echo "A host failed to build: ${{ needs.build.result }}"
+          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.build-darwin.result }}" != "success" ]; then
+            echo "A host failed to build: NixOS ${{ needs.build.result }}, macOS ${{ needs.build-darwin.result }}"
             exit 1
           fi

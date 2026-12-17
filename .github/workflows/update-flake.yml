@@ -74,10 +74,31 @@ jobs:
       - name: Build ${{ matrix.host }}
         run: nix build ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" --no-link --print-build-logs
 
+  build-darwin:
+    name: build (macbook)
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: macos-15  # Apple Silicon, matching the host's aarch64-darwin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.branch }}
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - uses: cachix/cachix-action@v17
+        with:
+          name: al-tameemi
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
+      - name: Build macbook
+        run: nix build ".#darwinConfigurations.macbook.system" --no-link --print-build-logs
+
   merge:
     name: Merge to main
-    needs: [update, build]
-    if: needs.update.outputs.changed == 'true' && needs.build.result == 'success'
+    needs: [update, build, build-darwin]
+    if: needs.update.outputs.changed == 'true' && needs.build.result == 'success' && needs.build-darwin.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
