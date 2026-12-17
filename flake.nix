@@ -1,5 +1,5 @@
 {
-  description = "A simple NixOS flake";
+  description = "NixOS and nix-darwin hosts";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -14,13 +14,17 @@
       # being compiled from source. Bump it together with the lanzaboote tag above.
       inputs.nixpkgs.url = "github:NixOS/nixpkgs/20b1ddd1aa5ace70c9468305030aa4f9ef79671b";
     };
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     flake-programs-sqlite = {
       url = "github:wamserma/flake-programs-sqlite";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, nixos-hardware, lanzaboote, ... }@inputs:
+  outputs = { self, nixpkgs, nixos-hardware, lanzaboote, nix-darwin, ... }@inputs:
   let
     # Headless server on the stable nixpkgs-server pin. Hostname = attribute name;
     # host-specific config lives in ./<name>/configuration.nix.
@@ -61,5 +65,9 @@
     };
 
     nixosConfigurations.minipc = mkServer "minipc" [ ];
+
+    darwinConfigurations.macbook = nix-darwin.lib.darwinSystem {
+      modules = [ ./darwin/configuration.nix ];
+    };
   };
 }

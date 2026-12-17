@@ -16,3 +16,5 @@ home/.config/*
 !home/.config/swaylock
 !home/.config/waybar
 home/.config/nushell/history.txt
+home/.config/nushell/autoload/
+.DS_Store

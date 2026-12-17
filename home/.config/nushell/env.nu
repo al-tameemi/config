@@ -16,3 +16,16 @@
 #
 # You can remove these comments if you want or leave
 # them for future reference.
+
+# macOS: as the login shell, nu starts without the PATH that nix-darwin sets up for POSIX shells.
+if $nu.os-info.name == "macos" {
+  use std/util "path add"
+  # Later entries take precedence.
+  path add "/usr/local/bin"
+  path add "/nix/var/nix/profiles/default/bin"
+  path add "/run/current-system/sw/bin"
+  path add $"/etc/profiles/per-user/($env.USER)/bin"
+  path add ($env.HOME | path join ".nix-profile/bin")
+  $env.EDITOR = "hx"
+  $env.NIX_SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt"
+}

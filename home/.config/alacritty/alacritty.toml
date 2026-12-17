@@ -1,5 +1,5 @@
 [general]
-import = ["/home/mohammed/.config/alacritty/theme.toml"]
+import = ["~/.config/alacritty/theme.toml"]
 
 [cursor]
 blink_interval = 750
@@ -37,11 +37,9 @@ key = "F11"
 history = 10000
 multiplier = 3
 
-[terminal.shell]
-program = "nu"
-
 [window]
 opacity = 1.0
+option_as_alt = "Both"  # macOS: Option acts as Alt (helix bindings)
 # blur = true  # no effect on KWin 6.8: Alacritty 0.17 lacks ext-background-effect support
 
 [window.padding]

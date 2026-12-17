@@ -1,12 +1,13 @@
-# NixOS config
+# NixOS and macOS config
 
-One flake, three hosts, shared modules.
+One flake, four hosts, shared modules.
 
 | Host | Output | nixpkgs | Role |
 |------|--------|---------|------|
 | `nixos` | `nixosConfigurations.nixos` | `nixpkgs` (nixos-unstable) | Desktop (AMD, lanzaboote secure boot, niri) |
 | `framework` | `nixosConfigurations.framework` | `nixpkgs` (nixos-unstable) | Framework 13 laptop |
 | `minipc` | `nixosConfigurations.minipc` | `nixpkgs-server` (nixos-26.05) | Headless server, reachable as `minipc.local` (Home Assistant, Valheim, Minecraft, resolver) |
+| `macbook` | `darwinConfigurations.macbook` | `nixpkgs` (nixos-unstable) | MacBook Air (Apple Silicon), nix-darwin |
 
 Build/deploy:
 
@@ -19,16 +20,29 @@ nixos-rebuild switch --flake .#minipc --target-host mohammed@minipc.local --sudo
 
 **Bootstrapping a new server:** the first deploy to a machine still running a stock install fails with `lacks a signature by a trusted key`, because the target's nix daemon doesn't yet trust your user. Add `nix.settings.trusted-users = [ "root" "<user>" ];` to its `/etc/nixos` config and `nixos-rebuild switch` once on the box. After that the flake config sets it (via `common/nix.nix`). Until the new host publishes `<name>.local`, deploy to its IP.
 
+## macOS
+
+The repo must be checked out at `~/config`. First switch (before `darwin-rebuild` is installed):
+
+```sh
+sudo nix --extra-experimental-features "nix-command flakes" run nix-darwin/master#darwin-rebuild -- switch --flake ~/config#macbook
+```
+
+After that: `sudo darwin-rebuild switch --flake ~/config#macbook`, or `macos-rebuild` in nushell.
+
+`common/darwin/dotfiles.nix` symlinks the apps in `modules.dotfiles.apps` (alacritty, helix, nushell) from `home/.config/` into `~/.config`, so the same files are used on every host. An existing real directory is left alone with a warning. The switch also makes nushell the login shell; `home/.config/nushell/env.nu` adds the nix paths to `PATH` on macOS. To go back: `chsh -s /bin/zsh`. CI builds it on a macOS runner (`build (macbook)`), which must pass for `all-builds` and for the weekly flake update to merge.
+
 ## Layout
 
 ```
-flake.nix            inputs + the three nixosConfigurations
+flake.nix            inputs + nixosConfigurations and darwinConfigurations
 flake.lock
 configuration.nix    shared desktop base, imported by nixos and framework (NOT minipc)
 common/              reusable modules, each gated by a modules.* option
 common/server/       headless-server modules (modules.server.*)
 nixos/               desktop-only: configuration, hardware-configuration, extra mounts
 framework/           laptop-only: configuration, hardware, suspend/hibernate
+darwin/              macOS host
 minipc/              server host data (hardware + which server modules to enable)
 home/.config/        dotfiles, bind-mounted onto ~/.config
 ```
