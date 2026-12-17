@@ -42,7 +42,13 @@ in
     cat > /usr/local/bin/.nu-login.tmp <<'EOF'
     #!/bin/bash
     # `-c` runs (ssh commands, tools running $SHELL -c) are POSIX command lines: leave them to zsh.
-    case "$1" in -c) exec -a zsh /bin/zsh "$@" ;; esac
+    for arg in "$@"; do
+      case "$arg" in
+        -c|-[!-]*c*) exec -a zsh /bin/zsh "$@" ;;  # -c, -lc, -ic, ... (also after -l)
+        -*) ;;
+        *) break ;;
+      esac
+    done
     if [ -x /run/current-system/sw/bin/nu ]; then
       exec -a -nu /run/current-system/sw/bin/nu "$@"
     fi
