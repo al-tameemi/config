@@ -29,6 +29,8 @@ in
   nix.enable = false;
   nix.optimise.automatic = lib.mkForce false; # asserts nix.enable
   environment.etc."nix/nix.custom.conf".text = ''
+    # /nix is a case-sensitive volume (Linux builds need it), so names must not be mangled.
+    use-case-hack = false
     trusted-users = ${lib.concatStringsSep " " (lib.unique config.nix.settings.trusted-users)}
     extra-substituters = https://al-tameemi.cachix.org
     extra-trusted-public-keys = al-tameemi.cachix.org-1:TzAyHjaM5ROnrL3M9Q6nDpBs98YpDazyBQN9K4YRIMU=
