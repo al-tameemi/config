@@ -1,6 +1,6 @@
 # MacBook Air (Apple Silicon), managed with nix-darwin. Reuses the shared modules that only
 # install packages or configure nix; the rest of common/ is NixOS-specific.
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   user = config.modules.username;
 in
@@ -21,6 +21,18 @@ in
 
   modules.username = "mohammed";
   users.users.${user}.home = "/Users/${user}";
+
+  # Determinate Nix runs the daemon and writes /etc/nix/nix.conf, so nix-darwin must not. This makes
+  # the nix.* options (including those in common/nix.nix) inert on this host; the settings still
+  # wanted go in nix.custom.conf, which Determinate's nix.conf includes.
+  # Only switch to this with Determinate already installed: it removes nix-darwin's own daemon.
+  nix.enable = false;
+  nix.optimise.automatic = lib.mkForce false; # asserts nix.enable
+  environment.etc."nix/nix.custom.conf".text = ''
+    trusted-users = ${lib.concatStringsSep " " (lib.unique config.nix.settings.trusted-users)}
+    extra-substituters = https://al-tameemi.cachix.org
+    extra-trusted-public-keys = al-tameemi.cachix.org-1:TzAyHjaM5ROnrL3M9Q6nDpBs98YpDazyBQN9K4YRIMU=
+  '';
 
   modules.cli-utils.enable = true;
   modules.misc.enable = true;
