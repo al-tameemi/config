@@ -36,6 +36,8 @@ in
     extra-trusted-public-keys = al-tameemi.cachix.org-1:TzAyHjaM5ROnrL3M9Q6nDpBs98YpDazyBQN9K4YRIMU=
   '';
 
+  security.pam.services.sudo_local.touchIdAuth = true; # Touch ID for sudo
+
   modules.cli-utils.enable = true;
   modules.misc.enable = true;
   modules.dev.minimal.enable = true;
