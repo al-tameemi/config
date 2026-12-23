@@ -22,6 +22,8 @@ in
   modules.username = "mohammed";
   users.users.${user}.home = "/Users/${user}";
 
+  security.pam.services.sudo_local.touchIdAuth = true; # Touch ID for sudo
+
   modules.cli-utils.enable = true;
   modules.misc.enable = true;
   modules.dev.minimal.enable = true;
